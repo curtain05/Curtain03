@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商品详情 - 易购商城</title>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/product-detail.css">
+</head>
+<body>
+    <header class="main-header">
+        <div class="container header-content">
+            <div class="logo">
+                <h1><a href="index.html" style="text-decoration: none; color: #ff6b6b;">易购商城</a></h1>
+            </div>
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="index.html">首页</a></li>
+                    <li><a href="cart.html">购物车</a></li>
+                    <li><a href="profile.html">个人中心</a></li>
+                </ul>
+            </nav>
+            <div class="user-greeting">
+                <span id="userGreeting"></span>
+                <button id="logoutBtn" class="btn-logout" style="display: none;">退出</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="product-detail-container">
+            <div class="product-detail-image">
+                <img id="detailImage" src="" alt="商品图片" onerror="this.src='images/default-avatar.png'">
+            </div>
+            <div class="product-detail-info">
+                <h1 class="product-detail-name" id="detailName"></h1>
+                <div class="product-detail-price" id="detailPrice"></div>
+                <div class="product-detail-description" id="detailDescription"></div>
+                <div class="quantity-selector">
+                    <label>数量：</label>
+                    <input type="number" id="quantity" value="1" min="1" step="1">
+                </div>
+                <button id="addToCartBtn" class="add-to-cart-large">加入购物车</button>
+            </div>
+        </div>
+    </main>
+
+    <footer class="main-footer">
+        <div class="container">
+            <p>© 2025 易购商城 | 学号：24215220116 姓名：廖岳锌</p>
+            <p>本网站仅用于Web编程技术课程作业展示</p>
+        </div>
+    </footer>
+
+    <script>
+        // ----------------------------------------------
+        // 商品数据（必须和首页完全一致）
+        // ----------------------------------------------
+        const productsData = [
+            { id: 1, name: "Apple iPhone 15 Pro Max", category: "electronics", price: 9999, image: "images/product1.jpg", description: "旗舰手机，A17 Pro芯片，钛金属设计" },
+            { id: 2, name: "Sony WH-1000XM5 降噪耳机", category: "electronics", price: 1999, image: "images/product2.jpg", description: "顶级降噪，30小时续航，轻盈舒适" },
+            { id: 3, name: "Nike Air Jordan 1 Mid", category: "clothing", price: 1299, image: "images/product3.jpg", description: "经典篮球鞋，皮革鞋面，Air缓震" },
+            { id: 4, name: "北欧风格简约台灯", category: "home", price: 299, image: "images/product4.jpg", description: "温馨灯光，创意设计，护眼柔和" },
+            { id: 5, name: "小米智能运动手环8", category: "electronics", price: 249, image: "images/product5.jpg", description: "健康监测，血氧心率，14天续航" },
+            { id: 6, name: "男士休闲纯棉T恤", category: "clothing", price: 99, image: "images/product6.jpg", description: "夏季百搭，100%纯棉，多色可选" },
+            { id: 7, name: "陶瓷简约餐具套装", category: "home", price: 159, image: "images/product7.jpg", description: "北欧风格，釉下彩工艺，微波炉可用" },
+            { id: 8, name: "ASUS 游戏笔记本电脑", category: "electronics", price: 7299, image: "images/product8.jpg", description: "高性能游戏本，i7处理器，RTX4060显卡" }
+        ];
+
+        // 获取URL中的id参数
+        function getProductIdFromUrl() {
+            const params = new URLSearchParams(window.location.search);
+            const id = params.get('id');
+            return id ? parseInt(id) : null;
+        }
+
+        // 根据id查找商品
+        function getProductById(id) {
+            return productsData.find(p => p.id === id);
+        }
+
+        // 渲染商品详情
+        function renderProductDetail() {
+            const productId = getProductIdFromUrl();
+            if (!productId) {
+                document.querySelector('.product-detail-container').innerHTML = '<div class="alert alert-error">无效的商品ID</div>';
+                return;
+            }
+            const product = getProductById(productId);
+            if (!product) {
+                document.querySelector('.product-detail-container').innerHTML = '<div class="alert alert-error">商品不存在</div>';
+                return;
+            }
+
+            // 显示商品信息
+            document.getElementById('detailImage').src = product.image;
+            document.getElementById('detailName').textContent = product.name;
+            document.getElementById('detailPrice').innerHTML = `¥${product.price}`;
+            document.getElementById('detailDescription').textContent = product.description;
+        }
+
+        // 加入购物车功能（简化版，依赖localStorage和common.js中的函数，但为了独立，我们重新实现）
+        function addToCart(product, quantity) {
+            // 获取当前登录用户
+            const currentUser = getCurrentUser();
+            if (!currentUser) {
+                alert('请先登录');
+                window.location.href = 'login.html';
+                return false;
+            }
+            // 购物车数据结构: { product, quantity }
+            const cartKey = `ecom_cart_${currentUser.id}`;
+            let cart = localStorage.getItem(cartKey);
+            cart = cart ? JSON.parse(cart) : [];
+            const existingIndex = cart.findIndex(item => item.product.id === product.id);
+            if (existingIndex > -1) {
+                cart[existingIndex].quantity += quantity;
+            } else {
+                cart.push({ product: product, quantity: quantity });
+            }
+            localStorage.setItem(cartKey, JSON.stringify(cart));
+            return true;
+        }
+
+        // 获取当前登录用户（与common.js保持一致）
+        function getCurrentUser() {
+            const userJson = localStorage.getItem('ecom_current_user');
+            return userJson ? JSON.parse(userJson) : null;
+        }
+
+        // 更新导航栏用户信息
+        function updateUserNav() {
+            const user = getCurrentUser();
+            const greetingSpan = document.getElementById('userGreeting');
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (greetingSpan && logoutBtn) {
+                if (user) {
+                    greetingSpan.textContent = `欢迎，${user.fullname || user.username}`;
+                    logoutBtn.style.display = 'inline-block';
+                } else {
+                    greetingSpan.textContent = '';
+                    logoutBtn.style.display = 'none';
+                }
+            }
+            if (logoutBtn) {
+                logoutBtn.onclick = () => {
+                    localStorage.removeItem('ecom_current_user');
+                    window.location.href = 'login.html';
+                };
+            }
+        }
+
+        // 页面加载
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProductDetail();
+            updateUserNav();
+
+            // 绑定加入购物车按钮事件
+            const addBtn = document.getElementById('addToCartBtn');
+            const quantityInput = document.getElementById('quantity');
+            if (addBtn) {
+                addBtn.addEventListener('click', () => {
+                    const productId = getProductIdFromUrl();
+                    const product = getProductById(productId);
+                    if (product) {
+                        let quantity = parseInt(quantityInput.value);
+                        if (isNaN(quantity) || quantity < 1) quantity = 1;
+                        if (addToCart(product, quantity)) {
+                            alert(`成功添加 ${quantity} 件 ${product.name} 到购物车`);
+                        }
+                    } else {
+                        alert('商品信息错误');
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

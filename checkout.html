@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>订单结算 - 易购商城</title>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/checkout.css">
+</head>
+<body>
+    <header class="main-header">
+        <div class="container header-content">
+            <div class="logo">
+                <h1><a href="index.html" style="text-decoration: none; color: #ff6b6b;">易购商城</a></h1>
+            </div>
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="index.html">首页</a></li>
+                    <li><a href="cart.html">购物车</a></li>
+                    <li><a href="profile.html">个人中心</a></li>
+                </ul>
+            </nav>
+            <div class="user-greeting">
+                <span id="userGreeting"></span>
+                <button id="logoutBtn" class="btn-logout" style="display: none;">退出</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <h2 class="mb-20">确认订单信息</h2>
+        <div class="checkout-container">
+            <div class="order-items">
+                <h2>商品清单</h2>
+                <div id="checkoutItems"></div>
+                <div class="checkout-total">
+                    总金额：<span id="checkoutTotal">¥0.00</span>
+                </div>
+            </div>
+            <div class="order-form">
+                <h2>收货信息</h2>
+                <div class="address-group">
+                    <label>收货人 *</label>
+                    <input type="text" id="receiver" placeholder="请输入收货人姓名">
+                </div>
+                <div class="address-group">
+                    <label>联系电话 *</label>
+                    <input type="tel" id="phone" placeholder="请输入手机号">
+                </div>
+                <div class="address-group">
+                    <label>详细地址 *</label>
+                    <textarea id="address" rows="3" placeholder="省/市/区 详细地址"></textarea>
+                </div>
+                <button id="submitOrderBtn" class="submit-order-btn">提交订单</button>
+            </div>
+        </div>
+    </main>
+
+    <footer class="main-footer">
+        <div class="container">
+            <p>© 2025 易购商城 | 学号：24215220116 姓名：廖岳锌</p>
+            <p>本网站仅用于Web编程技术课程作业展示</p>
+        </div>
+    </footer>
+
+    <script src="js/data.js"></script>
+    <script src="js/common.js"></script>
+    <script src="js/checkout.js"></script>
+</body>
+</html>
